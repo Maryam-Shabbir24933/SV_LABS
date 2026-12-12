@@ -1,0 +1,19 @@
+
+class myclass;
+ string sarr[256];
+ function void gen();
+  foreach(sarr[i])
+    sarr[i] = $sformatf("%32b", $urandom);
+  endfunction
+endclass
+
+module tb;
+    myclass obj;
+    initial begin
+        obj = new();
+        obj.gen();
+        foreach(obj.sarr[i])
+         $display("%s", obj.sarr[i]);
+       $finish;
+    end
+endmodule
