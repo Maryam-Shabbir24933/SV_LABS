@@ -1,0 +1,84 @@
+module test ( ); 
+ parameter DW = 32; 
+parameter AW = 9; 
+parameter RS = 512; 
+logic pop; 
+logic push; 
+logic [31:0] dout;
+logic [31:0] din;
+logic empty, full;
+logic reset ; 
+logic clk ; 
+//referece FIFO
+ logic [31:0] refq [$];
+logic [31:0] rd_data, wr_data; 
+fifo dut (.clk(clk),.rst(rst),.dump(dump), 
+ .din(din),.dout(dout),.push(push), 
+ .pop(pop),.empty(empty),.full(full));
+  
+  ////reset 
+task reset_fifo();
+begin
+ rst = 1;
+ push = 0;
+ pop = 0;
+ dump = 0;
+ refq.delete();
+ repeat(2) @(posedge clk);
+    rst = 0;
+end
+endtask
+  ///
+  task wr(input logic [31:0] wd);
+  begin
+  @(negedge clk);
+  din = wd;
+  push = 1;
+  refq.push_back(wd);
+  @(negedge clk);
+    push = 0;
+end
+endtask
+  task rd(output logic [31:0] rd);
+logic [31:0] expected;
+begin
+    @(negedge clk);
+    pop = 1;
+    #1;
+    rd = dout;
+    expected = refq.pop_front();
+    if(rd == expected)
+        $display("PASS: DUT=%h EXPECTED=%h", rd, expected);
+    else
+        $display("FAIL: DUT=%h EXPECTED=%h", rd, expected);
+    @(negedge clk);
+    pop = 0;
+end
+endtask
+initial begin 
+ clk = 1'b0; 
+wr_data = $urandom();
+reset_fifo(); 
+repeat ($urandom()%16) @(posedge clk); 
+wr_data = 32'h10; 
+wr(wr_data++); 
+wr(wr_data++); 
+repeat ($urandom()%16) @(posedge clk); 
+rd(rd_data); 
+ rd(rd_data); 
+@(posedge clk);
+repeat (1000) @(posedge clk); 
+ $finish; 
+end 
+//generate a clock 
+initial begin 
+clk = 0; 
+forever #5 clk = ~clk; 
+end
+task reset_fifo (); 
+endtask 
+task wr (logic [31:0] wd); 
+endtask 
+task rd(output logic [31:0] rd); 
+endtask 
+endmodule

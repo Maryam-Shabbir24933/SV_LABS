@@ -1,0 +1,47 @@
+class memory_bank;
+
+    logic [46:0] mem [0:16383];
+
+    // Write operation
+  function void write(input logic [13:0] addr, input logic [46:0] data);
+  mem[addr] = data;
+  endfunction
+    // Read operation
+    function logic [46:0] read(input logic [13:0] addr);
+      return mem[addr]; //retrn data at mem[addr]
+    endfunction
+
+endclass
+
+module memory_model;
+   memory_bank bank0;
+   memory_bank bank1;
+   memory_bank bank2;
+   memory_bank bank3;
+// to store returne read data
+ logic [46:0] rd_data;
+ initial begin
+  // four instances of 4channel
+        bank0 = new();
+        bank1 = new();
+        bank2 = new();
+        bank3 = new();
+   // write operations
+   bank0.write(14'h0010, 47'h123456);
+   bank1.write(14'h0020, 47'h11221122);
+   bank2.write(14'h0030, 47'h33443344);
+   bank3.write(14'h0040, 47'h55665566);
+  //read operation
+  rd_data = bank0.read(14'h10);
+  $display("Bank 0 Read Data = %h", rd_data);
+  rd_data = bank1.read(14'h20);
+  $display("Bank 1 Read Data = %h", rd_data);
+  rd_data = bank2.read(14'h30);
+  $display("Bank 2 Read Data = %h", rd_data);
+ rd_data = bank3.read(14'h40);
+  $display("Bank 3 Read Data = %h", rd_data);
+    end
+endmodule
+  
+  
+  
