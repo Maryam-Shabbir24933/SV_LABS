@@ -1,0 +1,161 @@
+
+`timescale 1ms/1us
+
+// Wall Clock Class
+class Wallclock;
+
+  int hours, minutes, seconds, milliseconds;
+
+  // Initialize clock
+  function new();
+    hours = 0;
+    minutes = 0;
+    seconds = 0;
+    milliseconds = 0;
+  endfunction
+
+  // Update time
+  function void count_ticks();
+
+    milliseconds++;
+
+    if(milliseconds == 1000) begin
+      milliseconds = 0;
+      seconds++;
+    end
+
+    if(seconds == 60) begin
+      seconds = 0;
+      minutes++;
+    end
+
+    if(minutes == 60) begin
+      minutes = 0;
+      hours++;
+    end
+
+    if(hours == 24)
+      hours = 0;
+
+  endfunction
+
+  // Display time
+  function void display_time();
+    $display("Clock: %02d:%02d:%02d",
+              hours, minutes, seconds);
+  endfunction
+
+endclass
+
+
+// Stopwatch Class
+class Stopwatch;
+
+  int elapsed_ms;
+  int lap_count;
+  int last_lap;
+  int lap_time;
+  bit running;
+
+  // Initialize stopwatch
+  function new();
+    elapsed_ms = 0;
+    lap_count = 0;
+    last_lap = 0;
+    lap_time = 0;
+    running = 0;
+  endfunction
+
+  // Start stopwatch
+  function void start();
+    running = 1;
+    $display("Stopwatch Started");
+  endfunction
+
+  // Stop stopwatch
+  function void stop();
+    running = 0;
+    $display("Stopwatch Stopped");
+  endfunction
+
+  // Count time
+  function void count_ticks();
+    if(running)
+    elapsed_ms++;
+  endfunction
+
+  // Record lap
+  function void lap();
+    if(running) begin
+      lap_count++;
+      lap_time = elapsed_ms - last_lap;
+      last_lap = elapsed_ms;
+
+      $display("Lap %0d Time = %0d seconds", lap_count, lap_time/1000);
+    end
+
+  endfunction
+
+  // Display stopwatch 
+  function void display_time();
+
+    $display("Stopwatch: %02d:%02d:%02d",
+      elapsed_ms/3600000,
+      (elapsed_ms/60000)%60,
+      (elapsed_ms/1000)%60);
+
+  endfunction
+
+endclass
+
+
+// Testbench
+module test();
+
+  logic time_tick;
+
+  Wallclock clock;
+  Stopwatch sw;
+
+  // Create objects
+  initial begin
+    time_tick = 0;
+
+    clock = new();
+    sw = new();
+  end
+
+  // Generate 1ms tick
+  always begin
+    #0.5 time_tick = ~time_tick;
+  end
+
+  // Update both clocks
+  always @(posedge time_tick) begin
+    clock.count_ticks();
+    sw.count_ticks();
+
+    if(clock.milliseconds == 0)
+      clock.display_time();
+  end
+
+
+  initial begin
+
+    wait(clock != null);
+
+    sw.start();
+    #10000;
+    sw.lap();
+    #15000;
+    sw.lap();
+    #5000;
+    sw.stop();
+
+    sw.display_time();
+
+    $finish;
+
+  end
+
+endmodule
