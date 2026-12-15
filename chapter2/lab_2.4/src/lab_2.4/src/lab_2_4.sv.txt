@@ -1,0 +1,25 @@
+class myex;
+int a;
+int b;
+function void genex ();
+a =$urandom()%7;
+b =$urandom()%23;
+endfunction
+task pr ();
+$display (”a:%0d b:%0d”, a, b);
+endtask
+endclass
+module test();
+initial begin
+myex exArr [myex];
+//construct exArr
+  foreach(exArr[i]) begin
+  exArr[i] = new();
+  end
+//randomize all entries of exArr and print them out
+    foreach(exArr[i]) begin
+   exArr.genex();
+   exArr.pr();
+    end
+end
+endmodule
